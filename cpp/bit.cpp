@@ -1,3 +1,4 @@
+#include <bit>
 #include <concepts>
 #include <vector>
 
@@ -38,5 +39,28 @@ public:
     T query(int L, int R){
         if(L > R) return T{};
         return query(R) - query(L - 1);
+    }
+
+    // Returns the first 1-based index with prefix sum >= k, or sz + 1.
+    // Requires nondecreasing prefix sums.
+    int lower_bound(const T& k) const
+        requires copyable<T> and requires(const T& a, const T& b){
+            { a < b } -> convertible_to<bool>;
+        }
+    {
+        int idx = 0;
+        T sum = T{};
+        for(int step=bit_floor((unsigned)sz); step>0; step>>=1){
+            if(step > sz - idx) continue;
+
+            int j = idx + step;
+            T cand = sum;
+            cand += tree[j];
+            if(cand < k){
+                idx = j;
+                sum = cand;
+            }
+        }
+        return idx + 1;
     }
 };
